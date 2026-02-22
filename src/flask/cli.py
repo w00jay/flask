@@ -1020,7 +1020,7 @@ def shell_command() -> None:
     startup = os.environ.get("PYTHONSTARTUP")
     if startup and os.path.isfile(startup):
         with open(startup) as f:
-            eval(compile(f.read(), startup, "exec"), ctx)
+            exec(compile(f.read(), startup, "exec"), ctx)
 
     ctx.update(current_app.make_shell_context())
 

@@ -1,5 +1,6 @@
 import gc
 import importlib.metadata
+import logging
 import re
 import typing as t
 import uuid
@@ -628,7 +629,7 @@ def test_extended_flashing(app):
     #
     # Specifically, if app.testing is not set to True, the AssertionErrors
     # in the view functions will cause a 500 response to the test client
-    # instead of propagating exceptions.
+
 
     @app.route("/")
     def index():
@@ -685,7 +686,7 @@ def test_extended_flashing(app):
         assert messages[1] == Markup("<em>Testing</em>")
         return ""
 
-    # Create new test client on each test to clean flashed messages.
+
 
     client = app.test_client()
     client.get("/")
@@ -821,7 +822,7 @@ def test_teardown_request_handler_error(app, client):
         try:
             raise TypeError()
         except Exception:
-            pass
+            logging.exception("Exception during teardown_request1")
 
     @app.teardown_request
     def teardown_request2(exc):
@@ -833,7 +834,7 @@ def test_teardown_request_handler_error(app, client):
         try:
             raise TypeError()
         except Exception:
-            pass
+            logging.exception("Exception raised in teardown_request2")
 
     @app.route("/")
     def fails():
