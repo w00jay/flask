@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from __future__ import annotations
 import errno
 import json
+import logging
 import os
+import runpy
 import types
 import typing as t
-
 from werkzeug.utils import import_string
 
 if t.TYPE_CHECKING:
@@ -161,20 +163,22 @@ class Config(dict):  # type: ignore[type-arg]
             try:
                 value = loads(value)
             except Exception:
-                # Keep the value as a string if loading failed.
-                pass
+                logging.debug(
+                    f"Failed to load config value for {key}, keeping as string",
+                    exc_info=True
+                )
 
             if "__" not in key:
-                # A non-nested key, set directly.
+
                 self[key] = value
                 continue
 
-            # Traverse nested dictionaries with keys separated by "__".
+
             current = self
             *parts, tail = key.split("__")
 
             for part in parts:
-                # If an intermediate dict does not exist, create it.
+
                 if part not in current:
                     current[part] = {}
 
@@ -205,8 +209,8 @@ class Config(dict):  # type: ignore[type-arg]
         d = types.ModuleType("config")
         d.__file__ = filename
         try:
-            with open(filename, mode="rb") as config_file:
-                exec(compile(config_file.read(), filename, "exec"), d.__dict__)
+            file_globals = runpy.run_path(filename)
+            d.__dict__.update(file_globals)
         except OSError as e:
             if silent and e.errno in (errno.ENOENT, errno.EISDIR, errno.ENOTDIR):
                 return False

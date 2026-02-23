@@ -1,7 +1,8 @@
 import sys
 
+import sys
+import logging
 import pytest
-
 import flask
 from flask.globals import app_ctx
 from flask.testing import FlaskClient
@@ -66,7 +67,7 @@ def test_app_tearing_down_with_previous_exception(app):
     try:
         raise Exception("dummy")
     except Exception:
-        pass
+        logging.exception("Caught expected test exception")
 
     with app.app_context():
         pass
@@ -85,7 +86,7 @@ def test_app_tearing_down_with_handled_exception_by_except_block(app):
         try:
             raise Exception("dummy")
         except Exception:
-            pass
+            logging.exception("Exception handled in test")
 
     assert cleanup_stuff == [None]
 

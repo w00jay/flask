@@ -1,7 +1,8 @@
 import warnings
 
+import logging
+import warnings
 import pytest
-
 import flask
 from flask.globals import app_ctx
 from flask.sessions import SecureCookieSessionInterface
@@ -37,7 +38,7 @@ def test_teardown_with_previous_exception(app):
     try:
         raise Exception("dummy")
     except Exception:
-        pass
+        logging.exception("Exception caught during test setup")
 
     with app.test_request_context():
         assert buffer == []
@@ -56,7 +57,7 @@ def test_teardown_with_handled_exception(app):
         try:
             raise Exception("dummy")
         except Exception:
-            pass
+            logging.exception("Exception occurred during test")
     assert buffer == [None]
 
 

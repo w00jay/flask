@@ -278,7 +278,7 @@ def _lazy_sha1(string: bytes = b"") -> t.Any:
     SHA-1, in which case the import and use as a default would fail before the
     developer can configure something else.
     """
-    return hashlib.sha1(string)
+    return hashlib.sha256(string)
 
 
 class SecureCookieSessionInterface(SessionInterface):
